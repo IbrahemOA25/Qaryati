@@ -1,8 +1,7 @@
 import 'dotenv/config';
 import { db } from '../src/db.js';
 
-const sourceId = 'pcbs-census-2017';
-
+const sourceId = 'b1000000-0000-4000-8000-000000002017';
 const villages = [
   {
     code: '10005',
@@ -48,7 +47,7 @@ try {
     });
 
     for (const item of villages) {
-      const villageId = `pcbs-${item.code}`;
+      const villageId = `a1000000-0000-4000-8000-${item.code.padStart(12, '0')}`;
 
       await tx.village.upsert({
         where: { id: villageId },
