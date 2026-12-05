@@ -16,7 +16,21 @@ router.get('/villages/:id',wrap(async(req,res)=>res.json(await db.village.findUn
 router.post('/villages',...edit,wrap(async(req,res)=>res.status(201).json(await mutate('village',req.user.id,'CREATE',null,v.village.parse(req.body)))));
 for(const [path,model,schema] of [['villages','village',v.village],['populations','population',v.population],['entries','entry',v.entry]]){
  if(model!=='village'){
- router.get('/villages/:id/'+path,wrap(async(req,res)=>res.json(await db[model].findMany({where:{villageId:v.id.parse(req.params.id)},include:{source:true}}))));
+ router.get('/villages/:id/' + path, wrap(async (req, res) => {
+    const villageId = v.id.parse(req.params.id);
+
+    await db.village.findUniqueOrThrow({
+        where: { id: villageId },
+        select: { id: true }
+    });
+
+    const records = await db[model].findMany({
+        where: { villageId },
+        include: { source: true }
+    });
+
+    res.json(records);
+}));.id)},include:{source:true}}))));
  router.post('/villages/:id/'+path,...edit,wrap(async(req,res)=>res.status(201).json(await mutate(model,req.user.id,'CREATE',null,{...schema.parse(req.body),villageId:v.id.parse(req.params.id)}))));
  }
  router.patch('/'+path+'/:id',...edit,wrap(async(req,res)=>res.json(await mutate(model,req.user.id,'UPDATE',v.id.parse(req.params.id),{...schema.partial().parse(req.body),status:'DRAFT'}))));

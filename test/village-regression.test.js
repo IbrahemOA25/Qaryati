@@ -74,3 +74,28 @@ test('Nonexistent village returns 404', options, async () => {
 
   assert.equal(response.status, 404);
 });
+
+test('Population endpoint rejects nonexistent village', options, async () => {
+    const response = await fetch(
+        `${BASE_URL}/api/v1/villages/00000000-0000-4000-8000-000000000000/populations`
+    );
+
+    assert.equal(response.status, 404);
+});
+
+test('Entries endpoint rejects nonexistent village', options, async () => {
+    const response = await fetch(
+        `${BASE_URL}/api/v1/villages/00000000-0000-4000-8000-000000000000/entries`
+    );
+
+    assert.equal(response.status, 404);
+});
+
+test('Existing village entries endpoint returns an array', options, async () => {
+    const response = await fetch(
+        `${BASE_URL}/api/v1/villages/${VILLAGE_ID}/entries`
+    );
+
+    assert.equal(response.status, 200);
+    assert.ok(Array.isArray(await response.json()));
+});
