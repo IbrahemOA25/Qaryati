@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Role {
+  READER
+  EDITOR
+  REVIEWER
+  ADMIN
+}
+enum ReviewStatus {
+  DRAFT
+  VERIFIED
+  DISPUTED
+}
+enum EntryKind {
+  NAME
+  EVENT
+  LANDMARK
+  HERITAGE
+  ECONOMY
+  FACILITY
+}
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  passwordHash String
+  role Role @default(READER)
+  audits AuditLog[]
+}
+model Governorate {
+  id String @id @default(uuid())
+  nameAr String @unique
+  nameEn String
+  villages Village[]
+}
+model Village {
+  id String @id @default(uuid())
+  nameAr String
+  nameEn String?
+  nameOrigin String?
+  overview String?
+  latitude Float?
+  longitude Float?
+  locationDescription String?
+  elevationM Float?
+  areaKm2 Float?
+  localCouncil String?
+  governorateId String
+  governorate Governorate @relation(fields: [governorateId], references: [id])
+  status ReviewStatus @default(DRAFT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  entries Entry[]
+  populations Population[]
+  neighbors Neighbor[] @relation("from")
+  nearbyTo Neighbor[] @relation("to")
+  @@index([governorateId, nameAr])
+  @@index([nameEn])
+}
+model Source {
+  id String @id @default(uuid())
+  title String
+  url String?
+  notes String?
+  entries Entry[]
+  populations Population[]
+}
+model Population {
+  id String @id @default(uuid())
+  villageId String
+  village Village @relation(fields: [villageId], references: [id], onDelete: Cascade)
+  year Int
+  value Int
+  sourceId String
+  source Source @relation(fields: [sourceId], references: [id])
+  notes String?
+  status ReviewStatus @default(DRAFT)
+  @@unique([villageId, year, sourceId])
+  @@index([villageId, year])
+}
+model Entry {
+  id String @id @default(uuid())
+  villageId String
+  village Village @relation(fields: [villageId], references: [id], onDelete: Cascade)
+  kind EntryKind
+  title String
+  description String?
+  category String?
+  language String?
+  eventDate DateTime?
+  latitude Float?
+  longitude Float?
+  sourceId String?
+  source Source? @relation(fields: [sourceId], references: [id])
+  status ReviewStatus @default(DRAFT)
+  @@index([villageId, kind])
+}
+model Neighbor {
+  fromId String
+  toId String
+  from Village @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  to Village @relation("to", fields: [toId], references: [id], onDelete: Cascade)
+  @@id([fromId, toId])
+}
+model AuditLog {
+  id String @id @default(uuid())
+  actorId String
+  actor User @relation(fields: [actorId], references: [id])
+  entityType String
+  entityId String
+  action String
+  before Json?
+  after Json?
+  timestamp DateTime @default(now())
+  @@index([entityType, entityId, timestamp])
+}

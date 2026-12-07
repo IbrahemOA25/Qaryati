@@ -1,0 +1,18 @@
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=318.01..318.01 rows=1 width=277) (actual time=4.138..4.141 rows=20 loops=1)
+   Buffers: shared hit=196
+   ->  Sort  (cost=318.01..318.01 rows=1 width=277) (actual time=4.137..4.138 rows=20 loops=1)
+         Sort Key: "nameAr"
+         Sort Method: top-N heapsort  Memory: 30kB
+         Buffers: shared hit=196
+         ->  Seq Scan on "Village"  (cost=0.00..318.00 rows=1 width=277) (actual time=0.048..4.045 rows=100 loops=1)
+               Filter: ("nameEn" ~~* '%Test%'::text)
+               Rows Removed by Filter: 9900
+               Buffers: shared hit=193
+ Planning:
+   Buffers: shared hit=165
+ Planning Time: 0.576 ms
+ Execution Time: 4.211 ms
+(14 rows)
+

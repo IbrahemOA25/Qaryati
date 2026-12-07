@@ -1,0 +1,21 @@
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=25.52..25.52 rows=1 width=277) (actual time=0.913..0.918 rows=20 loops=1)
+   Buffers: shared hit=108
+   ->  Sort  (cost=25.52..25.52 rows=1 width=277) (actual time=0.904..0.907 rows=20 loops=1)
+         Sort Key: "nameAr"
+         Sort Method: top-N heapsort  Memory: 30kB
+         Buffers: shared hit=108
+         ->  Bitmap Heap Scan on "Village"  (cost=21.50..25.51 rows=1 width=277) (actual time=0.140..0.661 rows=100 loops=1)
+               Recheck Cond: ("nameEn" ~~* '%Test%'::text)
+               Heap Blocks: exact=100
+               Buffers: shared hit=105
+               ->  Bitmap Index Scan on village_name_en_trgm_idx  (cost=0.00..21.49 rows=1 width=0) (actual time=0.094..0.094 rows=100 loops=1)
+                     Index Cond: ("nameEn" ~~* '%Test%'::text)
+                     Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=181 read=1 dirtied=1
+ Planning Time: 1.956 ms
+ Execution Time: 1.121 ms
+(17 rows)
+
